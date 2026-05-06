@@ -1,0 +1,105 @@
+<html>
+<head>
+	<link rel="stylesheet" href="css/leaflet.css" />
+	<script src="js/leaflet.js"></script>
+	<script src="data/cheiasrapidas_atual.geojson"></script>
+	<script src="data/instavertentes_atual.geojson"></script>
+	<script src="data/equipamentos.geojson"></script>
+	<style>
+		#map { height: 100%; }
+	</style>
+
+
+</head>
+
+<body>
+	<div id="map"></div>
+	<script>
+		var map = L.map('map').setView([38.532460, -8.896771], 12);
+		
+		var OSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+		});
+		
+		var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+		attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+		}).addTo(map);
+		
+		function getColor(d) {
+		return d == "Elevada" ? '#ff0000' :
+           d == "Moderada"  ? '#ff7f00' :
+           d == "Reduzida"  ? '#ffff00' :
+                      '#FFEDA0';
+		}		
+		function cheiasrapidasatualStyle(feature) {
+		return {
+			fillColor: getColor(feature.properties.Suscet),
+			weight: 0,
+			opacity: 1,
+			color: 'white',
+			dashArray: '3',
+			fillOpacity: 0.7
+			};
+		}
+		
+		var cheiasrapidasatualLayer = new L.geoJSON(cheiasrapidasatualData,{
+			style: cheiasrapidasatualStyle,
+		}).addTo(map);
+
+		var instabilidadedevertentesLayer = new L.geoJSON(instabilidadedevertentesData,{
+			//style: cheiasrapidasatualStyle,
+		}).addTo(map);
+	
+			// Criar um ícone personalizado
+		var meuIcone = L.icon({
+			iconUrl: 'images/school.svg',      // caminho da imagem
+			iconSize: [32, 32],        // tamanho
+			iconAnchor: [16, 32],      // ponto de ancoragem
+			popupAnchor: [0, -32]      // posição do popup
+		});
+		
+		function onEachFeature(feature, layer) {
+			layer.bindPopup(JSON.stringify(feature.properties));
+		}
+
+		var equipamentosLayer = new L.geoJSON(equipamentosData, {
+			onEachFeature: onEachFeature,
+			pointToLayer: function (feature, latlng) {
+				return L.marker(latlng, { icon: meuIcone });
+			}
+		}).addTo(map);
+	
+
+	
+
+		var wmsLayer = L.tileLayer.wms('https://geo2.dgterritorio.gov.pt/geoserver/caop_continente/wms?', {
+		layers: 'cont_municipios',
+		opacity:0.5
+		}).addTo(map);
+
+		var baseMaps = {
+			"OpenStreetMap": OSM,
+			"ESRI - Imagens": Esri_WorldImagery
+		};
+
+		var overlayMaps = {
+			"Cheias rápidas": cheiasrapidasatualLayer,
+			"Instabilidade de vertentes": instabilidadedevertentesLayer,
+			"Equipamentos": equipamentosLayer,
+			"Limites administrativos": wmsLayer,
+			
+		};
+
+		var layerControl = L.control.layers(baseMaps, overlayMaps).addTo(map);
+		var escala = L.control.scale().addTo(map);
+
+		
+	
+	</script>
+
+
+
+
+</body>
+</html>
